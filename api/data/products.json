@@ -1,1 +1,59 @@
-[{"id":"123245","title":"A Book","imageUrl":"https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg","description":"This is an awesome book!","price":"19"},{"id":"0.41607315815753076","title":"fasfd","imageUrl":"fdasfs","description":"fadsfads","price":"12"}]
+[
+    {
+        "id": "123245",
+        "title": "A Book",
+        "imageUrl": "https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg",
+        "description": "This is an awesome book!",
+        "price": "19",
+        "category": "Books"
+    },
+    {
+        "id": "0.41607315815753076",
+        "title": "T-Shirt",
+        "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500",
+        "description": "Comfortable cotton t-shirt",
+        "price": "25",
+        "category": "Apparel"
+    },
+    {
+        "id": "0.12345678901234567",
+        "title": "Jeans",
+        "imageUrl": "https://images.unsplash.com/photo-1542272604-787c3835535d?w=500",
+        "description": "Classic blue jeans",
+        "price": "45",
+        "category": "Apparel"
+    },
+    {
+        "id": "0.98765432109876543",
+        "title": "Laptop",
+        "imageUrl": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500",
+        "description": "High-performance laptop",
+        "price": "999",
+        "category": "Electronics"
+    },
+    {
+        "id": "17548002754258sloen9cs",
+        "title": "A test Book",
+        "imageUrl": "https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg",
+        "description": "This is an test book!",
+        "price": "29",
+        "category": "Books"
+    },
+    {
+        "id": "17548002981626jhv9r157",
+        "title": "A test Book 2",
+        "imageUrl": "https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg",
+        "description": "This is an test book!",
+        "price": "29",
+        "category": "Books"
+    },
+    {
+        "id": "17548013867804tjzh9vi9",
+        "title": "Test Product",
+        "imageUrl": "https://example.com/test-image.jpg",
+        "description": "This is a test product for API testing",
+        "price": "29.99",
+        "category": "Electronics",
+        "createdAt": "2025-08-10T04:49:46.780Z"
+    }
+]

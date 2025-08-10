@@ -1,0 +1,405 @@
+openapi: 3.0.3
+info:
+  title: Product API v2
+  description: |
+    A simple RESTful API for managing products using JSON file storage.
+    This API provides basic CRUD operations for products with comprehensive validation.
+  version: 2.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:4001/api/v2
+    description: Development server
+  - url: https://api.example.com/api/v2
+    description: Production server
+
+tags:
+  - name: Products
+    description: Product management operations
+
+paths:
+  /products:
+    get:
+      tags:
+        - Products
+      summary: Get all products
+      description: |
+        Retrieve a list of all products. Optionally filter by category using query parameter.
+      parameters:
+        - name: category
+          in: query
+          description: Filter products by category (case-insensitive)
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+            example: "Apparel"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    description: Number of products returned
+                    example: 4
+                  category:
+                    type: string
+                    description: Category filter applied or 'all'
+                    example: "Apparel"
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+              examples:
+                all_products:
+                  summary: All products
+                  value:
+                    success: true
+                    count: 4
+                    category: "all"
+                    products:
+                      - id: "123245"
+                        title: "A Book"
+                        imageUrl: "https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg"
+                        description: "This is an awesome book!"
+                        price: "19.00"
+                        category: "Books"
+                        createdAt: "2024-01-15T10:30:00.000Z"
+                filtered_products:
+                  summary: Filtered by category
+                  value:
+                    success: true
+                    count: 2
+                    category: "Apparel"
+                    products:
+                      - id: "0.41607315815753076"
+                        title: "T-Shirt"
+                        imageUrl: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"
+                        description: "Comfortable cotton t-shirt"
+                        price: "25.00"
+                        category: "Apparel"
+                        createdAt: "2024-01-15T10:30:00.000Z"
+        '400':
+          description: Bad request - Invalid category parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Category parameter must be a non-empty string"
+                error: "INVALID_CATEGORY"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    
+    post:
+      tags:
+        - Products
+      summary: Create a new product
+      description: |
+        Create a new product with comprehensive validation.
+        All required fields must be provided and validated.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - imageUrl
+                - description
+                - price
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                  description: Product title
+                  example: "New Product"
+                imageUrl:
+                  type: string
+                  format: uri
+                  description: Valid URL to product image
+                  example: "https://example.com/image.jpg"
+                description:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: Product description
+                  example: "This is a new product description"
+                price:
+                  type: number
+                  minimum: 0.01
+                  maximum: 999999.99
+                  description: Product price (positive number)
+                  example: 29.99
+                category:
+                  type: string
+                  maxLength: 50
+                  description: Product category (optional, defaults to 'General')
+                  example: "Electronics"
+            examples:
+              valid_product:
+                summary: Valid product data
+                value:
+                  title: "Test Product"
+                  imageUrl: "https://example.com/test-image.jpg"
+                  description: "This is a test product for API testing"
+                  price: 29.99
+                  category: "Electronics"
+              missing_fields:
+                summary: Missing required fields
+                value:
+                  title: "Incomplete Product"
+                  price: 15.99
+      responses:
+        '201':
+          description: Product created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Product created successfully"
+                  product:
+                    $ref: '#/components/schemas/Product'
+              example:
+                success: true
+                message: "Product created successfully"
+                product:
+                  id: "1703123456789abc123def"
+                  title: "Test Product"
+                  imageUrl: "https://example.com/test-image.jpg"
+                  description: "This is a test product for API testing"
+                  price: "29.99"
+                  category: "Electronics"
+                  createdAt: "2024-01-15T10:30:00.000Z"
+        '400':
+          description: Bad request - Validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+              examples:
+                validation_error:
+                  summary: Validation errors
+                  value:
+                    success: false
+                    message: "Validation failed"
+                    errors:
+                      - "Title is required and must be a non-empty string"
+                      - "Image URL must be a valid URL"
+                      - "Price must be a valid positive number"
+                    error: "VALIDATION_ERROR"
+                invalid_price:
+                  summary: Invalid price
+                  value:
+                    success: false
+                    message: "Validation failed"
+                    errors:
+                      - "Price must be a valid positive number"
+                    error: "VALIDATION_ERROR"
+        '409':
+          description: Conflict - Product with same title already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Product with this title already exists"
+                error: "DUPLICATE_PRODUCT"
+                existingProductId: "123245"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Failed to save product"
+                error: "SAVE_ERROR"
+
+  /products/{id}:
+    get:
+      tags:
+        - Products
+      summary: Get product by ID
+      description: Retrieve a single product by its unique ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Product ID
+          schema:
+            type: string
+            minLength: 1
+          example: "123245"
+      responses:
+        '200':
+          description: Product found successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  product:
+                    $ref: '#/components/schemas/Product'
+              example:
+                success: true
+                product:
+                  id: "123245"
+                  title: "A Book"
+                  imageUrl: "https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg"
+                  description: "This is an awesome book!"
+                  price: "19.00"
+                  category: "Books"
+                  createdAt: "2024-01-15T10:30:00.000Z"
+        '400':
+          description: Bad request - Missing or invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Product ID is required"
+                error: "MISSING_ID"
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "Product not found"
+                error: "PRODUCT_NOT_FOUND"
+                requestedId: "invalid-id"
+
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - title
+        - imageUrl
+        - description
+        - price
+        - category
+        - createdAt
+      properties:
+        id:
+          type: string
+          description: Unique product identifier
+          example: "123245"
+        title:
+          type: string
+          description: Product title
+          maxLength: 100
+          example: "A Book"
+        imageUrl:
+          type: string
+          format: uri
+          description: URL to product image
+          example: "https://www.publicdomainpictures.net/pictures/10000/velka/1-1210009435EGmE.jpg"
+        description:
+          type: string
+          description: Product description
+          maxLength: 500
+          example: "This is an awesome book!"
+        price:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          description: Product price formatted as string with 2 decimal places
+          example: "19.00"
+        category:
+          type: string
+          description: Product category
+          maxLength: 50
+          example: "Books"
+        createdAt:
+          type: string
+          format: date-time
+          description: Product creation timestamp
+          example: "2024-01-15T10:30:00.000Z"
+    
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - message
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Product not found"
+        error:
+          type: string
+          description: Error code for programmatic handling
+          example: "PRODUCT_NOT_FOUND"
+        requestedId:
+          type: string
+          description: The ID that was requested (for 404 errors)
+          example: "invalid-id"
+        existingProductId:
+          type: string
+          description: ID of existing product (for 409 errors)
+          example: "123245"
+    
+    ValidationErrorResponse:
+      allOf:
+        - $ref: '#/components/schemas/ErrorResponse'
+        - type: object
+          properties:
+            errors:
+              type: array
+              items:
+                type: string
+              description: List of validation error messages
+              example:
+                - "Title is required and must be a non-empty string"
+                - "Image URL must be a valid URL"
+                - "Price must be a valid positive number"
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication (if implemented in future)
+
+security:
+  - ApiKeyAuth: [] 
